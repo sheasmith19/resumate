@@ -5,8 +5,9 @@ async function pdfLines(data){
  pdfLib=await import(urls[0])
  pdfLib.GlobalWorkerOptions.workerSrc=urls[1]
  }
- const pdf=await pdfLib.getDocument({data,isEvalSupported:false}).promise,lines=[]
+ const task=pdfLib.getDocument({data,isEvalSupported:false}),lines=[]
  try{
+ const pdf=await task.promise
  for(let i=1;i<=pdf.numPages;i++){
  const page=await pdf.getPage(i),content=await page.getTextContent()
  const rows=[]
@@ -27,7 +28,7 @@ async function pdfLines(data){
  }
  }
  return lines
- }finally{await pdf.destroy()}
+ }finally{await task.destroy()}
 }
 function docLines(data){
  const file='word/document.xml',xml=fflate.unzipSync(new Uint8Array(data),{filter:f=>f.name===file&&f.originalSize<16000000})[file]

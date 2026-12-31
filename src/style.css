@@ -314,3 +314,5 @@ body.exporting .marked{box-shadow:none!important;background:transparent!importan
 #account:not(:empty){padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}
 #account button{margin-top:7px}
 #account b{color:var(--green)}
+#checkSettings #strength{width:100%;display:block}
+@media(min-width:851px) and (max-width:978px){.reviewing #bar .badge{display:none}}

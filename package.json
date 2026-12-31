@@ -1,6 +1,6 @@
 {
   "name": "resumate-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A local resume editor with a reusable library and optional ChatGPT review.",
   "author": "Resumate",
   "private": true,
@@ -20,11 +20,35 @@
   "build": {
     "appId": "app.resumate.local",
     "productName": "Resumate",
-    "files": ["main.cjs","preload.cjs","editor.html","review.json","icon.png","licenses/*"],
-    "extraResources":[{"from":"runtime","to":"runtime"}],
-    "artifactName":"Resumate-${version}-${os}-${arch}.${ext}",
-    "mac":{"target":"dmg","identity":"-","icon":"icon.png","category":"public.app-category.productivity"},
-    "win":{"target":"nsis","icon":"icon.png"},
-    "nsis":{"oneClick":true,"perMachine":false,"createDesktopShortcut":true}
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "editor.html",
+      "review.json",
+      "icon.png",
+      "licenses/*"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime",
+        "to": "runtime"
+      }
+    ],
+    "artifactName": "Resumate-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": "dmg",
+      "identity": "-",
+      "icon": "icon.png",
+      "category": "public.app-category.productivity"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    }
   }
 }

@@ -110,9 +110,12 @@ function create(){
    try{
     const ok=await win.webContents.executeJavaScript(`(async()=>{await document.fonts.ready;return document.querySelectorAll('section').length===4&&document.querySelector('.aiButton')!==null&&!!window.driveAction&&await window.driveAction('save',JSON.stringify(state))})()`)
     if(!ok||!fs.existsSync(library))throw Error('Editor startup failed')
+    const sample=await win.webContents.printToPDF({preferCSSPageSize:true})
+    const pdfOK=await win.webContents.executeJavaScript(`(async()=>{const lines=await pdfLines(Uint8Array.from(atob('${sample.toString('base64')}'),c=>c.charCodeAt(0)).buffer);return Array.isArray(lines)})()`)
+    if(!pdfOK)throw Error('PDF importer failed')
     const info=await run(['--version'],home)
     if(!info.success)throw Error('Bundled client failed')
-    console.log('Empty editor, storage and sign-in executable verified')
+    console.log('Empty editor, storage, PDF round trip and sign-in executable verified')
     clearTimeout(timeout);app.exit(0)
    }catch(error){console.error(error);app.exit(1)}
   })
