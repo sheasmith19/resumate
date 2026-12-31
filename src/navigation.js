@@ -1,28 +1,7 @@
-let hoverTimer
 function expandSection(id){
  for(const s of state.sections)openSet.delete(s.id)
  openSet.add(id)
 }
-function cancelHover(){clearTimeout(hoverTimer)}
-// React to physical movement only. Reflowing the list under a stationary
-// pointer must not trigger the next section in turn.
-list.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse'||e.buttons||drag||search.value.trim())return
- const section=e.target.closest('section')
- const id=Number(section?.dataset.section)
- if(!id||openSet.has(id)){cancelHover();return}
- cancelHover()
- const x=e.clientX,y=e.clientY
- hoverTimer=setTimeout(()=>{
-  if(drag||dialog.open||!section.isConnected||!section.contains(document.elementFromPoint(x,y)))return
-  const oldTop=section.getBoundingClientRect().top
-  expandSection(id)
-  library()
-  const next=list.querySelector('[data-section="'+id+'"]')
-  list.scrollTop+=next.getBoundingClientRect().top-oldTop
- },200)
-})
-for(const event of ['pointerleave','pointerdown','wheel'])list.addEventListener(event,cancelHover)
 pages.addEventListener('click',e=>{
  if(e.target.closest('a')||window.getSelection()?.toString())return
  const key=e.target.closest('[data-jump]')?.dataset.jump
@@ -30,7 +9,6 @@ pages.addEventListener('click',e=>{
  const id=Number(key.slice(1))
  const [o,,storedSection]=locate(id)||[]
  if(!o)return
- cancelHover()
  const row=o.t?ownerOf(o):o.v?o:null
  const s=row?state.sections.find(section=>section.rows.includes(row)):storedSection
  search.value=''

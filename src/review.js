@@ -57,11 +57,14 @@ const strengths=[
 ]
 let intensity=1
 const guidanceByVersion=new WeakMap()
+function reviewHeader(){
+ return `<div class="flex"><h1>AI Check</h1><button type="button" data-review="done" aria-label="Close side panel" title="Close the panel and keep your suggestions">${icon('closePanel')}</button></div>`
+}
 function reviewSettings(){
  const owner=version()
  if(panel.querySelector('#checkSettings')?.dataset.key===reviewKey())return
  panel.innerHTML=`<form id="checkSettings" data-key="${esc(reviewKey())}">
- <div class="flex"><h1>AI Check</h1><button type="button" data-review="done" aria-label="Close">${icon('x')}</button></div>
+ ${reviewHeader()}
  <div class="flex"><label for="strength">Editing intensity</label><output for="strength"></output></div>
  <input id="strength" type="range" min="0" max="4" step="1" value="${intensity}">
  <div class="flex endpoints"><span>Grammar only</span><span>Full rework</span></div>
@@ -193,7 +196,7 @@ function displayReview(){
  if(session)session.selected=active?.id
  const last=past.length&&JSON.parse(past.at(-1)).versions[state.current]?.review
  const undo=last?.id===session?.id&&last&&last.edits.length===edits.length+1
- panel.innerHTML='<div class="flex"><h1>AI Check</h1><button data-review="done" aria-label="Close AI Check">'+icon('x')+'</button></div>'+
+ panel.innerHTML=reviewHeader()+
  (loading?'<div role="status" class="checking"><span></span>Checking your résumé…</div><p>You can close this pane while the check runs.</p>':
  (error?'<p role="alert">'+esc(error)+'</p>':'')+
  (session?'<p class="reviewNote">'+esc(strengths[session.level]?.[0]||'Review')+' · Saved with this résumé</p>':'')+

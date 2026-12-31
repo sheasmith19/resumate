@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s), list=$('#list'), dialog=$('dialog'), search=$('input'), pages=$('#pages')
 const paths={
+closePanel:'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z M15 4v16 M8 9l3 3-3 3',
 note:'M4 4h16v12H9l-5 4z M8 8h8 M8 12h5',
 grab:'M5 2h9l5 5v14H5z M14 2v6h5 M8 12h8 M8 16h5',
 folder:'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -63,8 +64,7 @@ function toggle(o){
 }
 function selectVersion(id){
  state.current=id
- const s=ordered(state.sections).find(o=>on(o)&&o.type==='job')
- openSet=new Set([s?.id,s&&ordered(s.rows).find(on)?.id])
+ openSet=new Set()
  search.value='';unusedOpen=false
  save();list.scrollTop=0;$('#canvas').scrollTop=0
 }

@@ -212,7 +212,9 @@ body.reviewing main{display:flex;flex-direction:column}
 body.reviewing main article{display:flex!important;order:-1;height:55%}
 body.reviewing main aside{display:block!important;height:45%;overflow:auto}
 .reviewing #reviewPanel{padding:12px 16px}
-#reviewPanel .reviewNote,.reviewing #bar b{display:none}
+#reviewPanel [data-review="done"]{font-size:12px;gap:5px;color:var(--green);white-space:nowrap;padding:6px}
+#reviewPanel .reviewNote{margin:5px 0 14px}
+.reviewing #bar b{display:none}
 .reviewNav{padding:5px 0}
 .reviewing #bar{height:42px}
 .aiButton{padding:9px;font-size:12px}
