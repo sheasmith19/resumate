@@ -18,6 +18,10 @@ Choose **Import** for a text PDF, DOCX or Resumate library backup. Check the ext
 
 Your library is saved locally in your OS user profile. **File → Show library folder** opens its location. Suggestions you write in the Suggestions window stay on your computer in improvements.rtf. Nothing is automatically posted to GitHub. Drag PDF creates a copy in your temporary files for the destination application. Uploaded files are subject to the destination's own terms.
 
+## Multiple pages
+
+Click the page count above the preview and choose **Multi-page** to keep 12 pt body text. Check any sections you want to start on a new page, then save. Longer sections continue automatically. Each résumé remembers its own settings. **Fit to one page when possible** reduces the type size before adding pages. Both modes export every page.
+
 ## Optional AI Check
 
 1. Open **AI Check** and click **Connect ChatGPT**.

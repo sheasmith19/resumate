@@ -1,6 +1,6 @@
 {
   "name": "resumate-desktop",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A local resume editor with a reusable library and optional ChatGPT review.",
   "author": "Resumate",
   "private": true,

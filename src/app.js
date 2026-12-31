@@ -116,7 +116,7 @@ function preview(){
  const vintage=!!version().vintage
  pages.classList.toggle('vintage',vintage)
  pages.style.transform='none'
- const blocks=[]
+ const blocks=[],multi=version().pageMode==="multi",breaks=new Set(multi?version().pageBreaks:[])
  for(const s of ordered(state.sections).filter(on)){
  let first=true
  for(const r of ordered(s.rows).filter(on)){
@@ -126,29 +126,30 @@ function preview(){
  const link=r.url&&/^https:\/\//i.test(r.url)?'<a target="_blank" rel="noopener" href="'+esc(r.url)+'">':''
  const title=link?link+a.split(' | ')[0]+'</a>'+(a.includes(' | ')?'<span class="subtitle"> | '+a.split(' | ').slice(1).join(' | ')+'</span>':''):a
  let html=first&&s.type!=='contact'?'<h3 data-jump="s'+s.id+'">'+esc(vintage&&s.name==='Experience'?'Work Experience':s.name)+'</h3>':''
+ const newPage=first&&breaks.has(s.id)
  first=false
  if(s.type==='contact')html+='<h2>'+a+'</h2><center>'+[b,c,d].filter(Boolean).join(' | ')+(link?link+'portfolio</a>':'')+'</center>'
  else if(s.type==='skills')html+='<span class="category">'+a+':</span> '+b
  else if(!r.direct)html+='<div class="pair"><b>'+title+'</b><span>'+d+'</span></div><div class="pair"><u><span>'+b+'</span>'+(e?(vintage?' | '+e+' GPA':' | GPA: '+e):'')+'</u><span>'+c+'</span></div>'
  const bullets=ordered(s.type==='job'?rowBullets(r):r.b).filter(on).map(x=>'<div class="point" data-jump="b'+x.id+'"><span data-field="b'+x.id+'">'+esc(x.t)+'</span></div>')
- blocks.push('<div data-jump="r'+r.id+'" class="'+s.type+'">'+html+(bullets.shift()||'')+'</div>',...bullets)
+ blocks.push('<div '+(newPage?'data-break ':'')+'data-jump="r'+r.id+'" class="'+s.type+'">'+html+(bullets.shift()||'')+'</div>',...bullets)
  }}
  pages.innerHTML='<div class="paper"><div>'+blocks.join('')+'</div></div>'
  let paper=pages.firstChild
  const fits=()=>paper.firstChild.getBoundingClientRect().height<=paper.clientHeight-parseFloat(getComputedStyle(paper).paddingTop)-parseFloat(getComputedStyle(paper).paddingBottom)
- let lo=13.34,hi=16.01
- for(let i=0;i<10;i++){
+ let lo=multi?16:13.34,hi=16.01
+ for(let i=0;!multi&&i<10;i++){
  let mid=(lo+hi)/2;pages.style.fontSize=mid+'px'
  if(fits())lo=mid;else hi=mid
  }
  pages.style.fontSize=lo+'px'
- if(!fits()){
+ if(breaks.size||!fits()){
  paper.firstChild.innerHTML=''
  const next=()=>{paper=paper.cloneNode(false);paper.append(document.createElement('div'));pages.append(paper)}
  for(const html of blocks){
  paper.firstChild.insertAdjacentHTML('beforeend',html)
  let el=paper.firstChild.lastChild
- if(!fits()&&el.previousSibling){next();paper.firstChild.append(el)}
+ if(el.previousSibling&&(el.hasAttribute("data-break")||!fits())){next();paper.firstChild.append(el)}
  if(!fits()){
  const jump=el.dataset.jump,original=el.innerText,cls=el.className==='point'?'point':''
  el.className=cls;el.textContent=''
@@ -166,7 +167,7 @@ function scale(){
  pages.style.transform='scale('+Math.max(.1,k)+')'
  $('#frame').style.cssText='width:'+816*k+'px;height:'+pages.offsetHeight*k+'px'
  const n=pages.children.length
- $('#bar').innerHTML=`<b>Preview</b><span class="badge">${icon(n===1?'check':'file')}${n===1?'1 page':n+' pages'}</span><select id="layout"  aria-label="Résumé style"><option>Times</option><option ${version().vintage?'selected':''}>Garamond</option></select><div class="spacer"></div>${window.driveAction?btn('dragpdf','grab','Drag the current PDF onto a file upload field','dragPDF','Drag PDF'):''}${btn('minus','minus','Zoom out')}<span>${Math.round(k*100)}%</span>${btn('plus','plus','Zoom in')}<i></i>${btn('fit','fit','Fit width')}`
+ $('#bar').innerHTML=`<b>Preview</b><button class="badge" data-a="pagination" title="Page layout and section breaks">${n===1?'1 page':n+' pages'}${icon('down')}</button><select id="layout"  aria-label="Résumé style"><option>Times</option><option ${version().vintage?'selected':''}>Garamond</option></select><div class="spacer"></div>${window.driveAction?btn('dragpdf','grab','Drag the current PDF onto a file upload field','dragPDF','Drag PDF'):''}${btn('minus','minus','Zoom out')}<span>${Math.round(k*100)}%</span>${btn('plus','plus','Zoom in')}<i></i>${btn('fit','fit','Fit width')}`
  if($('.dragPDF'))$('.dragPDF').draggable=!!window.accountAction
 }
 document.onchange=e=>{if(e.target.id==='layout')change(()=>version().vintage=!!e.target.selectedIndex)}
@@ -232,6 +233,7 @@ document.addEventListener('click',e=>{
  case 'minus':case 'plus':zoom=Math.min(1.6,Math.max(.3,parseFloat(pages.style.transform.slice(6))+(a==='plus'?.1:-.1)));scale();break
  case 'mobile':document.body.classList.toggle('preview');mobilePreview=!mobilePreview;e.target.closest('button').textContent=mobilePreview?'Library':'Preview';preview();break
  case 'review':reviewSession?reviewClose():openReview();break
+ case 'pagination':pageLayout();break
  case 'suggest':suggestionBox();break
  case 'print':if(window.driveAction){document.fonts.ready.then(()=>driveAction('pdf',version().name)).catch(alert);break}document.body.classList.add('printing');preview();document.title=version().name;document.fonts.ready.then(()=>{preview();window.print();document.title='Resumate — Résumé editor';document.body.classList.remove('printing')})
  }
@@ -239,3 +241,23 @@ document.addEventListener('click',e=>{
 function addRow(s){modal('Add '+(unit[s.type]||'contact'),fields[s.type].map((f,i)=>field(f,'',!i,s.type==='skills'&&i===1)).join(''),v=>change(()=>{openSet.add(s.id);addTo(s.rows,{v,b:[]})}))}
 document.body.insertAdjacentHTML('beforeend',btn('mobile','','Switch view','mobile','Preview'))
 document.onkeydown=e=>{if(e.target.matches('input,textarea,select'))return;if(!dialog.open&&e.target!==search&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();historyStep(...(e.shiftKey?[future,past]:[past,future]))}}
+
+function pageLayout(){
+ const v=version(),multi=v.pageMode==='multi',previous=v.pageBreaks||[]
+ const sections=ordered(state.sections).filter(s=>on(s)&&s.rows.some(r=>on(r)&&(!r.direct||rowBullets(r).some(on)))).slice(1)
+ const choices=sections.map(s=>'<label><input type="checkbox" name="break" value="'+s.id+'" '+(previous.includes(s.id)?'checked':'')+'>'+esc(s.name)+'</label>').join('')
+ modal('Page layout',`<label>Pagination<select id="pageMode" name="mode">
+ <option value="auto">Fit to one page when possible</option>
+ <option value="multi" ${multi?'selected':''}>Multi-page</option></select></label>
+ <p id="pageHint"></p><div id="pageBreaks">${choices?'<b>Start on a new page</b>'+choices:''}</div>`,
+ ([mode,...ids])=>change(()=>{
+  v.pageMode=mode
+  v.pageBreaks=previous.filter(id=>!sections.some(s=>s.id===id)).concat(ids.map(Number))
+ }))
+ const mode=$('#pageMode')
+ mode.onchange=()=>{
+  $('#pageBreaks').hidden=mode.value!=='multi'
+  $('#pageHint').textContent=mode.value==='multi'?'Keep 12 pt body text and add pages as needed. Choose any sections that should start on a fresh page.':'Reduce the body text to 10 pt if needed, then add pages for any remaining content.'
+ }
+ mode.onchange()
+}

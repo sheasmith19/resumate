@@ -315,4 +315,9 @@ body.exporting .marked{box-shadow:none!important;background:transparent!importan
 #account button{margin-top:7px}
 #account b{color:var(--green)}
 #checkSettings #strength{width:100%;display:block}
-@media(min-width:851px) and (max-width:978px){.reviewing #bar .badge{display:none}}
+@media(min-width:851px) and (max-width:978px){.reviewing #bar [data-a="fit"]{display:none}}
+
+#bar .badge{white-space:nowrap;padding:5px 9px}
+#pageBreaks label{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:400;font-size:14px}
+#pageBreaks input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+#pageHint{font-size:14px;line-height:1.5;color:var(--muted);margin-bottom:20px}
