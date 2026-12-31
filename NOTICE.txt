@@ -1,0 +1,2 @@
+This distribution includes OpenAI Codex CLI (https://github.com/openai/codex), under the Apache License 2.0. Copyright OpenAI. Resumate is an independent project. Codex is used only for optional account sign-in and review.
+This distribution also includes PDF.js (Mozilla), fflate and EB Garamond. Their license terms are included with the application.

@@ -1,0 +1,59 @@
+name: Build Resumate
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit
+      - run: node node_modules/electron/install.js
+      - run: npm run prepare-app
+      - name: Test empty library and bundled executable
+        run: node node_modules/electron/cli.js . --smoke-test
+      - run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            dist/*.dmg
+            dist/*.exe
+  publish:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Publish installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: installers
+        run: |
+          set -eu
+          test "$(ls *.dmg | wc -l)" -eq 2
+          sha256sum *.dmg *.exe > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Resumate $GITHUB_REF_NAME" --notes "Download the Windows .exe or the Mac .dmg for your processor (arm64 for Apple silicon, x64 for Intel). These builds do not have a verified publisher signature or Apple notarization. See the README for setup and optional ChatGPT sign-in." *.dmg *.exe SHA256SUMS.txt
